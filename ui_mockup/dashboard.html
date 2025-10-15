@@ -1,0 +1,386 @@
+<!-- Save as ui_mockup/dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Waste Management Dashboard</title>
+<style>
+  :root{
+    --bg:#0b0f0c; --panel1:#1a331f; --panel2:#0e1c12;
+    --accent:#00ff66; --accent-2:#00ccff; --danger:#ff4444; --muted:#9fd4a5;
+    --glass: rgba(255,255,255,0.03);
+    --card-w: 300px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family: "Segoe UI", Roboto, Arial; background:var(--bg); color:#e6ffe6;
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  }
+
+  header{
+    background: linear-gradient(90deg,#05210a,#0f2d13);
+    padding:18px 20px; display:flex; align-items:center; gap:18px;
+    box-shadow:0 4px 18px rgba(0,0,0,0.6);
+    position:sticky; top:0; z-index:20;
+  }
+  header h1{ margin:0; font-size:20px; color:var(--accent); letter-spacing:0.6px; }
+  header .sub{ color:var(--muted); font-size:13px; margin-left:6px; }
+
+  .toolbar{
+    display:flex; gap:10px; align-items:center; margin-left:auto;
+  }
+  .toolbar input[type="text"], .toolbar select{
+    background:var(--panel2); border:1px solid rgba(0,255,102,0.08); color:#e6ffe6;
+    padding:8px 10px; border-radius:8px; outline:none; width:220px;
+  }
+  .toolbar button{
+    background:var(--accent); color:#041008; border:none; padding:9px 12px; border-radius:8px;
+    font-weight:600; cursor:pointer;
+  }
+  .toolbar button.secondary{ background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.03); }
+
+  .controls{
+    padding:18px 22px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;
+    border-bottom:1px solid rgba(255,255,255,0.02); background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+  }
+  .controls .chips{ display:flex; gap:8px; align-items:center; }
+  .chip{ padding:8px 10px; border-radius:999px; background:var(--glass); border:1px solid rgba(255,255,255,0.02); cursor:pointer; color:var(--muted); }
+  .chip.active{ background:linear-gradient(90deg, rgba(0,255,102,0.08), rgba(0,204,255,0.03)); color:var(--accent); border:1px solid rgba(0,255,102,0.14); }
+
+  main{ padding:22px; display:flex; gap:22px; }
+  .left{ flex:1 1 720px; }
+  .right{ width:320px; }
+
+  .grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-w),1fr)); gap:18px; }
+
+  .card{
+    background: linear-gradient(145deg,var(--panel1),var(--panel2));
+    border-radius:12px; padding:14px; width:100%; height:100%;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    border:1px solid rgba(0,255,102,0.06);
+    transition: transform .14s ease, box-shadow .14s ease;
+  }
+  .card:hover{ transform:translateY(-6px); box-shadow:0 18px 36px rgba(0,0,0,0.7); }
+
+  .card-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
+  .bin-id{ color:var(--accent); font-weight:700; font-size:16px; letter-spacing:0.4px; }
+  .loc{ color:var(--muted); font-size:13px; }
+
+  .metrics{ display:flex; gap:10px; align-items:center; margin-top:8px; }
+  .metric{ flex:1; font-size:13px; color:#dfffe1; }
+
+  .label{ font-size:12px; color:rgba(255,255,255,0.55); margin-bottom:6px; }
+  .value{ font-weight:700; font-size:14px; }
+
+  .progress-wrap{ background:rgba(0,0,0,0.15); padding:6px; border-radius:8px; margin-top:6px; }
+  .progress{ height:12px; border-radius:8px; overflow:hidden; background:rgba(255,255,255,0.03); }
+  .bar{ height:12px; transition: width .6s ease; }
+
+  /* type colors */
+  .type-dry .bar{ background: linear-gradient(90deg, #00ff66, #7fff9a); }
+  .type-wet .bar{ background: linear-gradient(90deg, #00ccff, #66f0ff); }
+  .type-full .bar{ background: linear-gradient(90deg, #ff4444, #ff8a6b); }
+
+  .status-pill{ padding:6px 8px; border-radius:999px; font-weight:700; font-size:12px; }
+  .status-dry{ background:rgba(0,255,102,0.08); color:var(--accent); border:1px solid rgba(0,255,102,0.06); }
+  .status-wet{ background:rgba(0,204,255,0.06); color:var(--accent-2); border:1px solid rgba(0,204,255,0.06); }
+  .status-full{ background:rgba(255,68,68,0.06); color:var(--danger); border:1px solid rgba(255,68,68,0.06); }
+
+  .right .panel{ background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:14px; border-radius:12px; border:1px solid rgba(255,255,255,0.02); margin-bottom:12px; }
+  .list{ max-height:380px; overflow:auto; padding-right:6px; }
+  .small{ font-size:13px; color:var(--muted); }
+
+  footer{ text-align:center; padding:12px; color:rgba(255,255,255,0.18); font-size:12px; }
+
+  @media (max-width:980px){
+    main{ flex-direction:column; }
+    .right{ width:100%; order:2; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Smart Waste Management</h1>
+    <div class="sub">Green • Black • Interactive Prototype</div>
+  </div>
+
+  <div class="toolbar" role="toolbar" aria-label="controls">
+    <input id="search" type="text" placeholder="Search bin or location">
+    <select id="sortSelect" title="Sort">
+      <option value="id">Sort: ID</option>
+      <option value="waste_desc">Waste ↓</option>
+      <option value="waste_asc">Waste ↑</option>
+      <option value="moisture_desc">Moisture ↓</option>
+      <option value="moisture_asc">Moisture ↑</option>
+    </select>
+    <button id="filterToggle" class="secondary">Filter: All</button>
+    <button id="refreshBtn">Refresh Data</button>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="chips" aria-hidden="false">
+    <div class="chip active" data-filter="all">All</div>
+    <div class="chip" data-filter="dry">Dry</div>
+    <div class="chip" data-filter="wet">Wet</div>
+    <div class="chip" data-filter="full">Full</div>
+  </div>
+  <div style="margin-left:auto" class="small">Bins: <span id="count">0</span></div>
+</div>
+
+<main>
+  <section class="left">
+    <div class="grid" id="grid"></div>
+    <footer>Prototype • Data simulated locally • Connect to MySQL API for live data</footer>
+  </section>
+
+  <aside class="right">
+    <div class="panel">
+      <h3 style="margin:0 0 8px 0;color:var(--accent)">Quick Actions</h3>
+      <div style="display:flex;gap:8px">
+        <button onclick="refreshData()">Refresh</button>
+        <button class="secondary" onclick="randomizeAll()">Randomize</button>
+      </div>
+      <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.02)">
+      <div class="small">Status Filter</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button onclick="setFilter('all')" class="chip active">All</button>
+        <button onclick="setFilter('dry')" class="chip">Dry</button>
+        <button onclick="setFilter('wet')" class="chip">Wet</button>
+        <button onclick="setFilter('full')" class="chip">Full</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4 style="margin:0 0 8px 0;color:var(--accent)">Recent Events</h4>
+      <div class="list small" id="events"></div>
+    </div>
+
+    <div class="panel">
+      <h4 style="margin:0 0 8px 0;color:var(--accent)">Legend</h4>
+      <div class="small" style="display:grid; gap:6px">
+        <div><span class="status-pill status-dry">Dry</span> — low moisture</div>
+        <div><span class="status-pill status-wet">Wet</span> — high moisture</div>
+        <div><span class="status-pill status-full">Full</span> — > 85% level</div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+/* ---------- sample dataset (includes 35+ entries) ---------- */
+let bins = [
+  { id:"Bin_01", location:"Sector 7A, Pune", waste:68, moisture:40, temp:28.4 },
+  { id:"Bin_02", location:"Sector 9B, Pune", waste:82, moisture:75, temp:31.2 },
+  { id:"Bin_03", location:"Sector 11C, Pune", waste:35, moisture:20, temp:26.8 },
+  { id:"Bin_04", location:"MG Road, Pune", waste:22, moisture:12, temp:25.1 },
+  { id:"Bin_05", location:"Kothrud, Pune", waste:91, moisture:88, temp:33.0 },
+  { id:"Bin_06", location:"Hadapsar, Pune", waste:14, moisture:8, temp:24.6 },
+  { id:"Bin_07", location:"Baner, Pune", waste:65, moisture:35, temp:29.3 },
+  { id:"Bin_08", location:"Aundh, Pune", waste:90, moisture:85, temp:32.2 },
+  { id:"Bin_09", location:"Wakad, Pune", waste:30, moisture:20, temp:27.9 },
+  { id:"Bin_10", location:"Koregaon Park, Pune", waste:55, moisture:60, temp:30.5 },
+  { id:"Bin_11", location:"FC Road, Pune", waste:72, moisture:40, temp:28.0 },
+  { id:"Bin_12", location:"Shivaji Nagar, Pune", waste:88, moisture:75, temp:31.8 },
+  { id:"Bin_13", location:"Yerwada, Pune", waste:45, moisture:25, temp:26.3 },
+  { id:"Bin_14", location:"Pimpri, Pune", waste:20, moisture:10, temp:24.9 },
+  { id:"Bin_15", location:"Chinchwad, Pune", waste:68, moisture:62, temp:29.9 },
+  { id:"Bin_16", location:"NIBM, Pune", waste:35, moisture:15, temp:26.0 },
+  { id:"Bin_17", location:"Viman Nagar, Pune", waste:93, moisture:90, temp:34.1 },
+  { id:"Bin_18", location:"Kalyani Nagar, Pune", waste:77, moisture:30, temp:28.5 },
+  { id:"Bin_19", location:"Hinjewadi, Pune", waste:12, moisture:8, temp:24.7 },
+  { id:"Bin_20", location:"Camp, Pune", waste:59, moisture:65, temp:30.2 },
+  { id:"Bin_21", location:"Lohegaon, Pune", waste:42, moisture:38, temp:27.0 },
+  { id:"Bin_22", location:"Wadgaon Sheri, Pune", waste:84, moisture:78, temp:31.0 },
+  { id:"Bin_23", location:"Bibwewadi, Pune", waste:33, moisture:12, temp:25.8 },
+  { id:"Bin_24", location:"Kharadi, Pune", waste:70, moisture:66, temp:30.7 },
+  { id:"Bin_25", location:"Hadapsar Chowk, Pune", waste:27, moisture:20, temp:26.2 },
+  { id:"Bin_26", location:"Sinhagad Road, Pune", waste:97, moisture:92, temp:35.0 },
+  { id:"Bin_27", location:"Deccan, Pune", waste:40, moisture:35, temp:28.1 },
+  { id:"Bin_28", location:"Ambegaon, Pune", waste:53, moisture:45, temp:29.0 },
+  { id:"Bin_29", location:"Kondhwa, Pune", waste:61, moisture:55, temp:29.8 },
+  { id:"Bin_30", location:"Undri, Pune", waste:15, moisture:10, temp:25.0 },
+  { id:"Bin_31", location:"Balewadi, Pune", waste:80, moisture:72, temp:31.5 },
+  { id:"Bin_32", location:"Magarpatta, Pune", waste:37, moisture:28, temp:27.2 },
+  { id:"Bin_33", location:"Hadapsar MIDC, Pune", waste:46, moisture:22, temp:26.9 },
+  { id:"Bin_34", location:"Thergaon, Pune", waste:58, moisture:49, temp:29.1 },
+  { id:"Bin_35", location:"Talegaon, Pune", waste:66, moisture:39, temp:28.7 }
+];
+
+/* recent events log */
+let events = [];
+
+/* ---------- helpers ---------- */
+function getStatus(b){
+  if (b.waste >= 85) return "Full";
+  return b.moisture > 50 ? "Wet" : "Dry";
+}
+function typeClass(b){
+  const s = getStatus(b);
+  if (s==="Full") return "type-full";
+  if (s==="Wet") return "type-wet";
+  return "type-dry";
+}
+function statusPill(b){
+  const s = getStatus(b);
+  if (s==="Full") return `<span class="status-pill status-full">Full</span>`;
+  if (s==="Wet") return `<span class="status-pill status-wet">Wet</span>`;
+  return `<span class="status-pill status-dry">Dry</span>`;
+}
+
+/* ---------- rendering ---------- */
+function renderGrid(list){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = "";
+  list.forEach(b => {
+    const card = document.createElement('div');
+    card.className = `card ${typeClass(b)}`;
+    card.innerHTML = `
+      <div class="card-head">
+        <div>
+          <div class="bin-id">${b.id}</div>
+          <div class="loc">${b.location}</div>
+        </div>
+        <div style="text-align:right">${statusPill(b)}</div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="label">Waste Level</div>
+          <div class="value">${b.waste}%</div>
+          <div class="progress-wrap">
+            <div class="progress"><div class="bar" style="width:${b.waste}%;"></div></div>
+          </div>
+        </div>
+        <div class="metric">
+          <div class="label">Moisture</div>
+          <div class="value">${b.moisture}%</div>
+          <div class="progress-wrap">
+            <div class="progress"><div class="bar" style="width:${b.moisture}%; background: linear-gradient(90deg,#ffd700,#00ccff);"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;margin-top:12px;align-items:center">
+        <div class="small">Temp: ${b.temp}°C</div>
+        <div class="small">Updated: ${new Date().toLocaleTimeString()}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  document.getElementById('count').textContent = list.length;
+}
+
+/* ---------- filters, sorts, search ---------- */
+let currentFilter = 'all';
+let currentSort = 'id';
+function applyAll(){
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  let list = bins.slice();
+
+  if (currentFilter !== 'all'){
+    list = list.filter(b => {
+      const s = getStatus(b).toLowerCase();
+      return s === currentFilter;
+    });
+  }
+
+  if (q){
+    list = list.filter(b => b.id.toLowerCase().includes(q) || b.location.toLowerCase().includes(q));
+  }
+
+  switch(currentSort){
+    case 'waste_desc': list.sort((a,b)=>b.waste-a.waste); break;
+    case 'waste_asc': list.sort((a,b)=>a.waste-b.waste); break;
+    case 'moisture_desc': list.sort((a,b)=>b.moisture-a.moisture); break;
+    case 'moisture_asc': list.sort((a,b)=>a.moisture-b.moisture); break;
+    default: list.sort((a,b)=>a.id.localeCompare(b.id));
+  }
+
+  renderGrid(list);
+}
+
+/* ---------- simulate updates ---------- */
+function refreshData(){
+  // simulate small changes per bin, log events
+  bins.forEach(b=>{
+    const oldWaste = b.waste, oldMoist = b.moisture;
+    b.waste = Math.max(0, Math.min(100, Math.round(b.waste + (Math.random()*21-10))));
+    b.moisture = Math.max(0, Math.min(100, Math.round(b.moisture + (Math.random()*21-10))));
+    b.temp = (25 + Math.random()*10).toFixed(1);
+
+    const oldStatus = oldWaste >= 85 ? "Full" : (oldMoist>50?"Wet":"Dry");
+    const newStatus = getStatus(b);
+    if (oldStatus !== newStatus){
+      addEvent(`${b.id} changed ${oldStatus} → ${newStatus}`);
+    } else if (Math.abs(b.waste - oldWaste) > 12){
+      addEvent(`${b.id} level jump ${oldWaste}% → ${b.waste}%`);
+    }
+  });
+  applyAll();
+}
+
+function randomizeAll(){
+  bins.forEach(b=>{
+    b.waste = Math.floor(Math.random()*86)+5;
+    b.moisture = Math.floor(Math.random()*86)+5;
+    b.temp = (24 + Math.random()*12).toFixed(1);
+  });
+  addEvent("Randomized all bins");
+  applyAll();
+}
+
+function addEvent(text){
+  const ts = new Date().toLocaleTimeString();
+  events.unshift(`[${ts}] ${text}`);
+  if (events.length>40) events.pop();
+  renderEvents();
+}
+function renderEvents(){
+  const container = document.getElementById('events');
+  container.innerHTML = events.map(e=>`<div style="padding:6px 0;border-bottom:1px dashed rgba(255,255,255,0.02)">${e}</div>`).join('');
+}
+
+/* ---------- UI bindings ---------- */
+document.getElementById('search').addEventListener('input',()=>applyAll());
+document.getElementById('sortSelect').addEventListener('change', (e)=>{ currentSort = e.target.value; applyAll(); });
+document.getElementById('refreshBtn').addEventListener('click', ()=>refreshData());
+
+document.querySelectorAll('.chip').forEach(ch=>{
+  ch.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    ch.classList.add('active');
+    setFilter(ch.dataset.filter);
+  });
+});
+
+/* top toolbar filter button */
+document.getElementById('filterToggle').addEventListener('click', ()=>{
+  const next = currentFilter === 'all' ? 'dry' : currentFilter === 'dry' ? 'wet' : currentFilter === 'wet' ? 'full' : 'all';
+  setFilter(next);
+  document.getElementById('filterToggle').textContent = `Filter: ${next.charAt(0).toUpperCase()+next.slice(1)}`;
+});
+
+function setFilter(f){
+  currentFilter = f;
+  // sync chips on right panel
+  document.querySelectorAll('.panel .chip').forEach(c=>{
+    c.classList.toggle('active', c.getAttribute('onclick')?.includes(`'${f}'`));
+  });
+  document.querySelectorAll('.controls .chip').forEach(c=> c.classList.toggle('active', c.dataset.filter===f));
+  applyAll();
+}
+
+/* auto-refresh to simulate live feed (every 6 seconds) */
+setInterval(()=>{ refreshData(); }, 6000);
+
+/* initial render */
+applyAll();
+renderEvents();
+addEvent("Dashboard initialized");
+</script>
+</body>
+</html>
